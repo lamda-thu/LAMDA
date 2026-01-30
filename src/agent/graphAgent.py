@@ -111,10 +111,33 @@ class GraphAgent:
             issue = f"Node {e} does not exist. Make remedies by modifying related node names in the edge list."
             #print(issue)
 
-    def verifyGraph(self) -> Tuple[List[str], List[str]]:
-        """ Verify the current graph is valid. """
+    def verifyGraph(self, check_sufficient_recall: bool = True) -> Tuple[List[str], List[str]]:
+        """ Verify the current graph is valid. 
+        
+        Parameters
+        ----------
+        check_sufficient_recall : bool, optional
+            If True, also verifies that the diagram satisfies sufficient recall.
+            Default is True.
+        """
         node_issues = self.verifyNodeList()
         edge_issues = self.verifyEdgeList()
+
+        # Check sufficient recall if requested and the graph can be constructed
+        if check_sufficient_recall and len(node_issues) == 0 and len(edge_issues) == 0:
+            try:
+                diagram = InfluenceDiagram(self.node_list, self.edge_list)
+                if not diagram.verify_sufficient_recall(raise_error=False):
+                    edge_issues.append(
+                        "- SufficientRecallError: The influence diagram does NOT satisfy sufficient recall.\n"
+                        "  Sufficient recall requires:\n"
+                        "  1. Total Ordering of Decisions: There must be a directed path from each decision D_i to the next decision D_{i+1}.\n"
+                        "  2. Information Inheritance: If a node X is a parent of decision D_i, then X (and D_i) must also be parents of all subsequent decisions.\n"
+                        "  Consider adding edges to ensure proper information flow between decisions.\n"
+                    )
+            except Exception as e:
+                # If graph construction fails, skip sufficient recall check
+                pass
 
         if len(node_issues) > 0 or len(edge_issues) > 0:
             issues = node_issues + edge_issues

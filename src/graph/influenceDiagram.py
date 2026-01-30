@@ -414,6 +414,58 @@ class InfluenceDiagram(CID):
     def copy_ID_without_cpds(self):
         return InfluenceDiagram(self.node_list.getNodeList(), self.edge_list.getEdgeList(), cpd_list=None)
 
+    def verify_sufficient_recall(self, raise_error: bool = True) -> bool:
+        """
+        Verify that the influence diagram satisfies the sufficient recall property.
+
+        Sufficient recall requires that a decision-maker remembers all previous decisions 
+        and all previously known information. This manifests as two specific graphical requirements:
+        
+        1. Total Ordering of Decisions: There must be a sequence of all decision nodes 
+           (D_1, D_2, ..., D_n) such that there is a directed path from D_i to D_{i+1}.
+        
+        2. Information Inheritance: If a node X is a parent of D_i (meaning X was observed 
+           before making decision D_i), then X (and D_i itself) must also be a parent of 
+           all subsequent decisions D_{i+1}, ..., D_n.
+
+        Parameters
+        ----------
+        raise_error : bool, optional
+            If True, raises a ValueError when sufficient recall is not satisfied.
+            If False, returns False instead. Default is True.
+
+        Returns
+        -------
+        bool
+            True if the diagram satisfies sufficient recall, False otherwise.
+
+        Raises
+        ------
+        ValueError
+            If raise_error is True and the diagram does not satisfy sufficient recall.
+        """
+        has_sufficient_recall = self.sufficient_recall()
+        
+        if not has_sufficient_recall:
+            decision_nodes = [self._get_label(d) for d in self.decisions]
+            error_message = (
+                "The influence diagram does NOT satisfy sufficient recall.\n\n"
+                "Sufficient recall requires:\n"
+                "1. Total Ordering of Decisions: There must be a directed path from each "
+                "decision D_i to the next decision D_{i+1}.\n"
+                "2. Information Inheritance: If a node X is a parent of decision D_i, "
+                "then X (and D_i) must also be parents of all subsequent decisions.\n\n"
+                f"Current decision nodes: {decision_nodes}\n"
+                "Please review the graph structure to ensure these conditions are met."
+            )
+            if raise_error:
+                raise ValueError(error_message)
+            else:
+                print(f"Warning: {error_message}")
+                return False
+        
+        return True
+
 
 if __name__=='__main__':
     test = [{'variable_name': 'Fire_Separation_Measures',

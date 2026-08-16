@@ -45,5 +45,11 @@ To get familiar with the functionality of LAMDA, you can run the following scrip
 If you find this work useful, please cite:
 
 ```bibtex
-
+@article{hong2026lamda,
+  title={LAMDA: Large Language Model as Decision Analyst},
+  author={Hong, Yifan and Qin, Sizhong and Wang, Chen},
+  journal={Decision Analysis},
+  year={2026},
+  publisher={INFORMS}
+}
 ```
